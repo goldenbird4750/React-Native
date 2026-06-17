@@ -1,6 +1,6 @@
 import { useState } from "react"
 import React from 'react'
-import { View, Text, StyleSheet, ScrollView } from "react-native"
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from "react-native"
 import * as Yup from 'yup'
 import BouncyCheckBox from "react-native-bouncy-checkbox"
 import { Formik } from "formik"
@@ -101,55 +101,126 @@ const App = () => {
     <ScrollView keyboardShouldPersistTaps="handled"  >
       <SafeAreaView style={styles.appContainer}  >
         <View style={styles.formContainer}>
-          <text style={styles.title}>Password Generator</text>
+          <Text style={styles.title}>Password Generator</Text>
           <Formik
-            initialValues={{passwordLength:''}}
-            validationSchema={PasswordSchema} 
-            onSubmit={values=>{
-generatePasswordString(values.passwordLength) //todo
+            initialValues={{ passwordLength: '' }}
+            validationSchema={PasswordSchema}
+            onSubmit={values => {
+              console.log(values);
+              generatePasswordString(+values.passwordLength)
 
             }}
-          
-          
-          
-          
-          
-          
+
           >
             {({
               values,
               errors,
               touched,
+              isValid,
               handleChange,
-              handleBlur,
               handleSubmit,
-              isSubmitting,
-              /* and other goodies */
+              handleReset,
+
             }) => (
-              <form onSubmit={handleSubmit}>
-                <input
-                  type="email"
-                  name="email"
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.email}
-                />
-                {errors.email && touched.email && errors.email}
-                <input
-                  type="password"
-                  name="password"
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  value={values.password}
-                />
-                {errors.password && touched.password && errors.password}
-                <button type="submit" disabled={isSubmitting}>
-                  Submit
-                </button>
-              </form>
+              <>
+                <View style={styles.inputWrapper}>
+                  <View style={styles.inputColumn}>
+                    <Text style={styles.heading} >Password Length</Text>
+                    {touched.passwordLength && errors.passwordLength && (<Text style={styles.errorText}  >{errors.passwordLength}</Text>)}
+
+
+                  </View>
+                  <TextInput style={styles.inputStyle} value={values.passwordLength}
+                    onChangeText={handleChange("passwordLength")}
+                    placeholder="Ex . 8"
+                    keyboardType="numeric"
+
+                  />
+                </View>
+
+
+
+                <View style={styles.inputWrapper}>
+                  <Text style={styles.heading} >  Include Lowercase   </Text>
+                  <BouncyCheckBox
+                    isChecked={lowerCase}
+                    onPress={() => setLowerCase(!lowerCase)}
+
+                    fillColor="#29ABB7"
+
+                  />
+                </View>
+                <View style={styles.inputWrapper}>
+                  <Text style={styles.heading} >  Include Uppercase   </Text>
+                  <BouncyCheckBox
+                    isChecked={upperCase}
+                    onPress={() => setUpperCase(!upperCase)}
+
+                    fillColor="#29ABB7"
+
+                  />
+                </View>
+                <View style={styles.inputWrapper}>
+                  <Text style={styles.heading} >  Include Numbers   </Text>
+                  <BouncyCheckBox
+                    isChecked={numbers}
+                    onPress={() => setNumbers(!numbers)}
+
+                    fillColor="#29ABB7"
+
+                  />
+                </View>
+                <View style={styles.inputWrapper}>
+                  <Text style={styles.heading} >  Include Symbols  </Text>
+                  <BouncyCheckBox
+                    isChecked={symbols}
+                    onPress={() => setSymbols(!symbols)}
+
+                    fillColor="#29ABB7"
+
+                  />
+                </View>
+
+
+                <View style={styles.formActions}>
+
+                  <TouchableOpacity disabled={!isValid}
+                    style={styles.primaryBtn}
+                    onPress={handleSubmit}
+                  >
+                    <Text style={styles.primaryBtnTxt} >Generate Password</Text></TouchableOpacity>
+
+
+
+                  <TouchableOpacity
+                    style={styles.secondaryBtn}
+                    onPress={() => {
+                      handleReset()
+                      resetPasswordState()
+                    }}
+                  >
+                    <Text style={styles.secondaryBtnTxt} >Reset</Text></TouchableOpacity>
+                </View>
+
+              </>
             )}
           </Formik>
+         
+     
+
         </View>
+        {isPassGenerated ? (
+            <View style={[styles.card,styles.cardElevated]}    >
+              <Text style={styles.subTitle} >Result :</Text>
+              <Text style={styles.description} >Long press to copy</Text>
+              <Text style={ styles.generatedPassword}  selectable={true} >{password}</Text>
+            </View>
+
+
+
+
+
+        ): null}
       </SafeAreaView>
     </ScrollView>
   )
